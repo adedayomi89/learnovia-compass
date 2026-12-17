@@ -1,0 +1,27 @@
+/* Study methods for OSSD. Wording is plain on purpose; edit freely. */
+window.PLANNER_METHODS = [
+  { id: "retrieval", name: "Close the book and test yourself", instead: "Instead of re-reading your notes",
+    why: "Reading feels productive because the page looks familiar. Familiar is not the same as remembered. Pulling an answer out of your own head is what builds memory, and it shows you what you really don't know.",
+    how: ["Read a topic once, then close everything.", "Write down everything you can recall, or answer five questions without looking.", "Open the notes and mark only what you missed.", "Repeat the misses tomorrow."],
+    time: "20 minutes per topic" },
+  { id: "practice", name: "Do tasks like the ones you'll be marked on", instead: "Instead of reading the textbook chapter again",
+    why: "OSSD tests ask you to use what you know: solve, explain, argue, apply. Reading the chapter trains recognition. Practising the task trains the skill that earns the mark.",
+    how: ["Find the question types your teacher uses (past tests, class examples).", "Attempt them with a timer and no notes.", "Mark your attempt against the rubric or a model answer.", "Note the one habit that cost you marks, and fix that first."],
+    time: "45 to 60 minutes" },
+  { id: "spaced", name: "Spread it out", instead: "Instead of one long night before",
+    why: "Four short sessions across two weeks beat one long session the night before. The gaps make your brain work to recall, and that effort is what makes it stick. Marks in a continuous-assessment system can't be recovered later, so start early.",
+    how: ["Split the content into four or five parts.", "Study one part per day, ending each with a 5-minute self-test.", "Next day, start with a quick test of yesterday's part.", "Leave the final day for a timed paper only."],
+    time: "30 to 40 minutes a day" },
+  { id: "rubric", name: "Study the rubric, not just the content", instead: "Instead of adding more detail",
+    why: "In OSSD, marks come from four categories: Knowledge, Thinking, Communication and Application. A student who knows everything but doesn't show thinking still loses marks. Check what each level asks for before you write.",
+    how: ["Read the rubric for the task before you start.", "Turn each criterion into a question: Did I do this?", "Look at a model answer to see what the top level looks like.", "Tick the criteria off against your draft before you submit."],
+    time: "15 minutes before and after each draft" },
+  { id: "explain", name: "Explain it out loud", instead: "Instead of highlighting",
+    why: "If you can explain an idea simply, in your own words and without notes, you understand it. If you get stuck mid-sentence, you've found the gap before the test does.",
+    how: ["Pick one idea and explain it to an imaginary friend, aloud.", "Use no jargon you couldn't define.", "When you stall, note the gap and look it up.", "Explain it again, shorter."],
+    time: "10 minutes per idea" },
+  { id: "errors", name: "Keep an error log", instead: "Instead of redoing questions you already get right",
+    why: "Most of your marks are lost in the same two or three ways. Writing down each mistake, why it happened and the fix turns a bad mark into a plan.",
+    how: ["After every test or lab, list each lost mark.", "Write the cause: content, misread question, or didn't show thinking.", "Write one line on what you'll do differently.", "Reread the log before the next test."],
+    time: "15 minutes after each task" }
+];

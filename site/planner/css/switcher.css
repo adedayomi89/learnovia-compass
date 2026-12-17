@@ -1,0 +1,9 @@
+.apps-wrap { position: relative; display: inline-block; margin-right: 8px; }
+.apps-pop { position: absolute; right: 0; top: calc(100% + 10px); width: min(300px, 88vw); padding: 8px; border-radius: 18px; background: rgba(28,19,64,.97); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.45); z-index: 60; animation: appsIn .38s var(--ez, ease) both; transform-origin: top right; }
+.apps-pop[hidden] { display: none; }
+@keyframes appsIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+.apps-item { display: block; padding: 11px 14px; border-radius: 12px; color: var(--ink); text-decoration: none; transition: background .38s var(--ez, ease); }
+.apps-item:hover, .apps-item:focus-visible { background: rgba(255,255,255,.08); outline: none; }
+.apps-item.on { background: rgba(253,186,30,.12); } .apps-item b { display: block; font-size: 15px; } .apps-item span { color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .apps-btn span { display: none; } }
+button.apps-item { width: 100%; text-align: left; background: none; border: 0; font: inherit; cursor: pointer; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; margin-top: 4px; }

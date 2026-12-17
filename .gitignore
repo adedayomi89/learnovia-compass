@@ -1,0 +1,9 @@
+node_modules/
+desktop/www/
+mobile/www/
+mobile/android/
+desktop/dist/
+*.jks
+seal.key
+set-key.sql
+*.sql

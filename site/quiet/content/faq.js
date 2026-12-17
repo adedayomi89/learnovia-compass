@@ -1,0 +1,27 @@
+/* Learnovia guidance shown before a student sends a question. Each entry: q = the question, k = words that should match it, a = the answer. */
+window.QUIET_FAQ = [
+  { q: "I don't understand something and I'm scared of looking silly if I ask.", k: ["scared", "afraid", "silly", "stupid", "embarrassed", "ashamed", "look dumb", "ask in class"],
+    a: "Almost every class has someone who is confused about the same thing and is waiting for another person to ask. A good way in: ask a narrow question, such as \"Could you show me the first step again?\". Narrow questions sound like effort, because they are. If asking out loud feels too hard, write the question down and send it to your teacher after class." },
+  { q: "How do I ask my teacher for help without sounding like I'm complaining?", k: ["teacher", "email", "help", "ask", "message", "write"],
+    a: "Say what you tried, then what you are stuck on, then what would help. For example: \"I tried questions 3 and 4 and got the first step. I'm stuck on why we divide here. Could you show me one worked example?\" Teachers answer this kind of message faster and warmly, because it shows you have already worked." },
+  { q: "Everyone else seems to understand and I'm behind.", k: ["behind", "everyone", "others", "classmates", "compare", "slow", "keep up"],
+    a: "You only see other people's confident moments, not their confusion. Being behind on a topic is a fixable gap, not a verdict on you. Pick the one topic that is blocking the rest, rate it honestly on the Check-in page, and give it three short sessions this week rather than one long panic." },
+  { q: "I got a low mark. What now?", k: ["low", "mark", "fail", "failed", "bad", "grade", "result", "score", "poor"],
+    a: "First, wait until the sting settles, then find out why it happened, since that tells you what to change. Was it gaps in the content, misreading the question, running out of time, or not showing your thinking? In Term Planner you can tag the reason. Then ask your teacher for the one thing that would have earned the most extra marks. One mark does not decide a term." },
+  { q: "How do I tell my parents about a bad mark?", k: ["parents", "mum", "mom", "dad", "tell", "bad news", "angry", "disappointed"],
+    a: "Lead with your plan, not the number. Try: \"I didn't do well on this test. I know why, and here's what I'm doing about it.\" Parents usually react to feeling shut out more than to the mark itself. The Family page lets you share a calm summary on your terms, so they see the effort too." },
+  { q: "I panic before tests and my mind goes blank.", k: ["panic", "anxious", "anxiety", "nervous", "blank", "stress", "stressed", "test", "exam", "freeze"],
+    a: "Blanking is often a sign you have only re-read, not practised pulling answers out. Close the book and self-test, since retrieval practice is what builds recall under pressure. On the day, spend the first minute writing down what you know. Slow breathing, with a longer breath out than in, helps your body settle. If panic is affecting your sleep or daily life, please talk to a trusted adult." },
+  { q: "How do I ask for an extension politely?", k: ["extension", "deadline", "late", "more time", "due date", "submit"],
+    a: "Ask early, give a short honest reason, and offer a new date. For example: \"I'm struggling to finish the report by Friday because I'm behind on the data section. Could I hand it in on Tuesday?\" Asking before the deadline is far more likely to be received well than explaining afterwards." },
+  { q: "I'm too far behind to catch up.", k: ["catch up", "too late", "hopeless", "give up", "overwhelmed", "so much", "pile"],
+    a: "Make it small. List only what is due in the next two weeks, order it by weight and date, and do the first step of the most urgent one today. Catching up is rarely about doing everything; it is about choosing what matters most this week. The Term Planner Timeline does this ordering for you." },
+  { q: "I don't want to ask in front of the class.", k: ["class", "front", "group", "speak", "shy", "hand up", "public"],
+    a: "You have other routes: stay back for two minutes after class, send a short message, or write a note on your work such as \"I'm not sure about step 3\". Using a private route is not avoiding the question. It is a way of getting it answered." },
+  { q: "I understand in class but not when I do it alone.", k: ["alone", "homework", "practice", "understand", "class", "forget", "stuck", "apply"],
+    a: "That gap is normal: watching a solution is easier than producing one. Try the problem first for five minutes before looking at any solution, then compare. The Exemplar app shows what good answers look like at four levels so you can see what to aim for." },
+  { q: "I feel like I'm the only one struggling.", k: ["only one", "alone", "nobody", "lonely", "just me", "struggling", "struggle"],
+    a: "Struggling quietly is very common, and it is why this room exists. You are not the only one, even if nobody says so. Rating a topic honestly on the Check-in page is a real first step. Naming where you are is the start of changing it." },
+  { q: "How do I stay focused when I study?", k: ["focus", "distract", "phone", "concentrate", "procrastinate", "procrastination", "start"],
+    a: "Make the first step tiny and decide it in advance: \"Open the notes and do two questions.\" Put your phone out of reach for one 25-minute block, then rest for five. Term Planner's Focus timer is built for this. Starting is the hard part; momentum usually follows." }
+];

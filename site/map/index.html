@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course Map by Learnovia</title>
+  <meta name="description" content="Your Grade 12 courses, unit by unit, in plain words. See where your class is, whether you are on pace, when help is available in your time zone, and ask the board."><meta name="robots" content="noindex">
+  <meta name="theme-color" content="#140D2E">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-180.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Compass"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/switcher.css">
+  <link rel="stylesheet" href="css/map.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#/" aria-label="Course Map home">
+      <img src="assets/logo-small.png" alt="" width="34" height="36">
+      <span class="brand-text"><span class="brand-name">Course Map</span><span class="brand-by">by Learnovia</span></span>
+    </a>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <a href="#/" data-tab="">My courses</a><a href="#/help" data-tab="help">Help hours</a><a href="#/board" data-tab="board">Ask the board</a>
+      <i class="tab-ink" aria-hidden="true"></i>
+    </nav>
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb" hidden></nav>
+    <div class="topbar-actions"></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="content/subjects.js"></script>
+  <script src="content/platform-config.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/vault.js" data-bundle="vault/c.bin" data-stub="content/shell.js" data-scripts='[{"src": "content/helphours.js"}, {"src": "content/config.js"}, {"src": "js/auth.js"}, {"src": "js/map.js"}, {"src": "js/switcher.js", "attrs": {"data-root": "../", "data-app": "map"}}, {"src": "js/motion.js"}]'></script>
+</body>
+</html>

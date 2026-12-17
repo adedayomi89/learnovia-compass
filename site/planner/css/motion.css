@@ -1,0 +1,189 @@
+/* ==========================================================
+   EXEMPLAR · motion system (v0.11)
+   One easing curve and three durations for the whole app, so everything
+   moves with the same personality. Smoothness comes from three rules:
+   animate only transform and opacity; never animate blur or shadows;
+   let JS ease pointer effects with a little weight.
+   To switch the layer off: remove css/motion.css and js/motion.js from index.html.
+   ========================================================== */
+html { scroll-behavior: auto; }
+:root {
+  --ez: cubic-bezier(.32, .72, 0, 1);      /* the one curve: quick start, long soft landing */
+  --ez-io: cubic-bezier(.65, 0, .35, 1);   /* only for things that leave and return */
+  --press: cubic-bezier(.3, 1.4, .5, 1);   /* only for releases after a press */
+  --d-s: .38s;   /* hover, small state changes */
+  --d-m: .7s;    /* panels, notes, page content */
+  --d-l: 1s;     /* hero and page-level moments */
+}
+
+/* ---- performance: no backdrop blur on content cards, it forces a repaint behind every moving thing ---- */
+.glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(36, 26, 80, .72); }
+.topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(20, 13, 46, .94); view-transition-name: mo-topbar; }
+.acct-menu, .auth-card { background: #1D1442; }
+
+/* ---- page transitions (View Transitions API; falls back to a soft fade-up) ---- */
+::view-transition-group(root) { animation-duration: .7s; animation-timing-function: var(--ez); }
+::view-transition-old(root) { animation: moFadeOut .38s var(--ez-io) both; }
+::view-transition-new(root) { animation: moFadeIn .75s var(--ez) .1s both; }
+@keyframes moFadeOut { to { opacity: 0; } }
+@keyframes moFadeIn { from { opacity: 0; } }
+::view-transition-group(mo-topbar) { animation: none; }
+::view-transition-old(mo-topbar), ::view-transition-new(mo-topbar) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(mo-shared) { animation-duration: .75s; animation-timing-function: var(--ez); }
+::view-transition-old(mo-shared) { animation: moOut .3s var(--ez-io) both; }
+::view-transition-new(mo-shared) { animation: moIn .5s var(--ez) .15s both; }
+@keyframes moOut { to { opacity: 0; transform: translateY(-10px) scale(.995); } }
+@keyframes moIn { from { opacity: 0; transform: translateY(18px) scale(.995); } }
+#main.mo-enter > * { animation: moIn var(--d-m) var(--ez) backwards; }
+
+/* ---- progress ---- */
+.mo-bar { position: fixed; left: 0; top: 0; height: 2px; width: 100%; z-index: 80; pointer-events: none; transform: scaleX(0); transform-origin: left; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--yellow) 35%, #fff 50%, var(--yellow) 65%, transparent); }
+.mo-bar.go { animation: moBar .9s var(--ez-io) both; }
+@keyframes moBar { 0% { transform: scaleX(0); opacity: 1; } 75% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.mo-prog { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 81; transform: scaleX(0); transform-origin: left; pointer-events: none;
+  background: linear-gradient(90deg, var(--purple-2), var(--yellow)); }
+
+/* ---- hero choreography: reading order, one soft curve ---- */
+.hero .eyebrow, .hero .lead, .hero .hero-actions > *, .hero .hero-note { animation: moUp var(--d-l) var(--ez) backwards; }
+.hero .eyebrow { animation-delay: .1s; }
+.hero h1 .w { display: inline-block; animation: moWord var(--d-l) var(--ez) backwards; animation-delay: calc(.2s + var(--i) * .1s); }
+.hero .lead { animation-delay: .65s; }
+.hero .hero-actions > :nth-child(1) { animation-delay: .8s; } .hero .hero-actions > :nth-child(2) { animation-delay: .9s; }
+.hero .hero-note { animation-delay: 1.05s; }
+@keyframes moUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes moWord { from { opacity: 0; transform: translateY(.55em); } to { opacity: 1; transform: none; } }
+.hero h1 em { animation: moWord var(--d-l) var(--ez) backwards; }
+
+/* stairs */
+.stairs { perspective: 900px; transform: translate3d(0, calc(var(--py, 0) * -1px), 0); }
+.stair { transition: transform .6s var(--ez), filter .5s var(--ez); }
+.stair:hover { transform: translateY(-10px); filter: brightness(1.07); }
+.stair b { transition: transform .6s var(--ez); } .stair:hover b { transform: scale(1.1); }
+
+/* ---- scroll reveal (only added by JS to things below the fold) ---- */
+.mo-r { opacity: 0; transform: translateY(26px); transition: opacity var(--d-m) var(--ez), transform var(--d-m) var(--ez); transition-delay: var(--d, 0s); }
+.mo-r.in { opacity: 1; transform: none; }
+
+/* ---- cards: JS eases --rx --ry --ly --sc with weight; CSS only draws them ---- */
+.card, .pain, .mine-card, .mine-banner, .mside-box { --mx: 50%; --my: 0%; }
+.card, .mine-card, .pain, .mine-banner { position: relative; overflow: hidden; }
+.card, .mine-card { transform: perspective(900px) translate3d(0, var(--ly, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1));
+  transition: background var(--d-s) var(--ez), border-color var(--d-s) var(--ez); will-change: transform; }
+.card::after, .mine-card::after, .pain::after, .mine-banner::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,.12), transparent 62%); transition: opacity .5s var(--ez); }
+.card:hover::after, .mine-card:hover::after, .pain:hover::after, .mine-banner:hover::after { opacity: 1; }
+.card.live::after { background: radial-gradient(340px circle at var(--mx) var(--my), rgba(253,186,30,.2), transparent 62%); }
+.card .state { transition: transform var(--d-s) var(--ez); } .card:hover .state.live { transform: translateX(4px); }
+.card .dots i { transition: transform .6s var(--ez); }
+.card:hover .dots i:nth-child(1) { transform: translateY(-1px); } .card:hover .dots i:nth-child(2) { transform: translateY(-3px); }
+.card:hover .dots i:nth-child(3) { transform: translateY(-5px); } .card:hover .dots i:nth-child(4) { transform: translateY(-7px); }
+.course-block:not([hidden]) .cards > * { animation: moUp var(--d-m) var(--ez) backwards; animation-delay: calc(var(--i, 0) * .06s); }
+.mine-cards > * { animation: moUp var(--d-m) var(--ez) backwards; animation-delay: calc(.15s + var(--i, 0) * .08s); }
+
+/* ---- buttons ---- */
+.primary-btn, .ghost-btn, .chip-btn { position: relative; overflow: hidden; transition: transform var(--d-s) var(--ez), box-shadow var(--d-s) var(--ez), background var(--d-s) var(--ez), border-color var(--d-s) var(--ez), color var(--d-s) var(--ez); }
+.primary-btn:hover, .ghost-btn:hover, .chip-btn:hover { transform: translateY(-2px); }
+button:not(:disabled):active, .primary-btn:active, .ghost-btn:active, .chip-btn:active, .schip:active, .ctile:active, .slot:active, summary:active { transform: scale(.97); transition-duration: .12s; }
+.card:active, .mine-card:active { transition-duration: .12s; }
+.primary-btn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.5) 50%, transparent 65%); transform: translateX(-120%); }
+.primary-btn:hover::before { transform: translateX(120%); transition: transform 1s var(--ez); }
+.mo-rip { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); background: rgba(255,255,255,.35); animation: moRip .9s var(--ez) forwards; }
+.primary-btn .mo-rip { background: rgba(35,26,63,.2); }
+@keyframes moRip { to { transform: scale(1); opacity: 0; } }
+.schip { transition: transform var(--d-s) var(--ez), background var(--d-s) var(--ez), color var(--d-s) var(--ez), border-color var(--d-s) var(--ez); }
+.schip:hover { transform: translateY(-2px); }
+
+/* ---- click ring, cursor light ---- */
+.mo-ring { position: fixed; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; z-index: 90; border: 1.5px solid rgba(253,186,30,.9); animation: moRing .8s var(--ez) forwards; }
+@keyframes moRing { to { transform: scale(4.5); opacity: 0; } }
+.mo-glow { position: fixed; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .9s var(--ez);
+  background: radial-gradient(circle, rgba(122,92,224,.18), rgba(253,186,30,.04) 45%, transparent 68%); will-change: transform; }
+.mo-glow.on { opacity: 1; }
+main { position: relative; z-index: 1; } .topbar { position: sticky; top: 0; z-index: 40; }
+.topbar.mo-scrolled { box-shadow: 0 10px 30px rgba(8,4,24,.3); }
+
+/* ---- breadcrumbs ---- */
+.crumbs > * { animation: moUp var(--d-m) var(--ez) backwards; }
+.crumbs > :nth-child(2) { animation-delay: .05s; } .crumbs > :nth-child(3) { animation-delay: .1s; } .crumbs > :nth-child(4) { animation-delay: .15s; } .crumbs > :nth-child(5) { animation-delay: .2s; }
+.crumbs a { position: relative; }
+.crumbs a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--d-s) var(--ez); }
+.crumbs a:hover::after { transform: scaleX(1); }
+
+/* ---- task page: head, then card, controls, paper; panel and rubric glide in from their sides ---- */
+.task-head, .taskcard, .controls, .legend, .reader-wrap { animation: moUp var(--d-m) var(--ez) backwards; }
+.taskcard { animation-delay: .08s; } .controls { animation-delay: .16s; } .legend { animation-delay: .22s; } .reader-wrap { animation-delay: .26s; }
+.panel { animation: moSide var(--d-l) var(--ez) .3s backwards; }
+.rubric { animation: moSideL var(--d-l) var(--ez) .2s backwards; }
+@keyframes moSide { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@keyframes moSideL { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+.seg .thumb { transition: transform .7s var(--ez), background .5s var(--ez) !important; }
+.seg button { transition: color var(--d-s) var(--ez), transform var(--d-s) var(--ez); }
+.seg button b { transition: transform .6s var(--ez); } .seg button[aria-pressed="true"] b { transform: scale(1.1); }
+.paper-body.enter { animation: moSlide .7s var(--ez); }
+@keyframes moSlide { from { opacity: 0; transform: translateX(calc(var(--dir, 0) * 34px)); } to { opacity: 1; transform: none; } }
+body.compare .reader-wrap > * { animation: moUp var(--d-m) var(--ez) backwards; } body.compare .reader-wrap > :nth-child(2) { animation-delay: .1s; }
+.hl { transition: background-color var(--d-s) var(--ez), box-shadow var(--d-s) var(--ez), opacity var(--d-s) var(--ez); }
+.hl .n { transition: transform .5s var(--ez); } .hl:hover .n, .hl.sel .n { transform: scale(1.15); }
+.note { animation: moSide .7s var(--ez) backwards; }
+.note > * { animation: moUp .7s var(--ez) backwards; }
+.note > :nth-child(2) { animation-delay: .06s; } .note > :nth-child(3) { animation-delay: .12s; } .note > :nth-child(4) { animation-delay: .18s; } .note > :nth-child(5) { animation-delay: .24s; }
+.note::before { transform-origin: top; animation: moGrow .9s var(--ez) backwards; }
+@keyframes moGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.hint { animation: moUp .7s var(--ez) backwards; }
+.notelist button { transition: transform var(--d-s) var(--ez), background var(--d-s) var(--ez), color var(--d-s) var(--ez), border-color var(--d-s) var(--ez); }
+.notelist button:hover { transform: translateY(-2px); }
+.score-row, .moveup { animation: moUp var(--d-m) var(--ez) backwards; }
+.score-row:nth-child(2) { animation-delay: .07s; } .score-row:nth-child(3) { animation-delay: .14s; } .score-row:nth-child(4) { animation-delay: .21s; }
+.score-row { transition: transform var(--d-s) var(--ez); } .score-row:hover { transform: translateX(4px); }
+.taskcard > button .chev { transition: transform .6s var(--ez); }
+.track .node, .track .fill { transition-timing-function: var(--ez); }
+.nav button { transition: background var(--d-s) var(--ez), box-shadow var(--d-s) var(--ez), opacity var(--d-s) var(--ez); }
+
+/* ---- rubric ---- */
+.crit { transition: border-color var(--d-s) var(--ez), background var(--d-s) var(--ez), transform var(--d-s) var(--ez); } .crit:hover { transform: translateX(3px); }
+.check { transition: transform var(--d-s) var(--ez), background var(--d-s) var(--ez), border-color var(--d-s) var(--ez); }
+.check:hover { transform: scale(1.08); }
+.check[aria-checked="true"] { animation: moPop .6s var(--press); }
+@keyframes moPop { 0% { transform: scale(.75); } 100% { transform: scale(1); } }
+.crit.open .crit-body { animation: moUp .6s var(--ez); }
+.meter .bar i { transition: width 1s var(--ez) !important; }
+
+/* ---- overlays ---- */
+.scrim { transition: opacity .5s var(--ez); }
+.toast { transition: opacity .5s var(--ez), transform .7s var(--ez) !important; }
+.shortcuts[open] { animation: moUp .6s var(--ez); }
+.shortcuts[open]::backdrop { animation: moFade .5s var(--ez); }
+@keyframes moFade { from { opacity: 0; } }
+
+/* ---- My own assignment ---- */
+.mine-hero > * { animation: moUp var(--d-l) var(--ez) backwards; } .mine-hero > :nth-child(2) { animation-delay: .12s; } .mine-hero > :nth-child(3) { animation-delay: .24s; }
+.mlevel, .mside-box, .mcrit, .mex, .ctile, .slot { transition: transform var(--d-s) var(--ez), background var(--d-s) var(--ez), border-color var(--d-s) var(--ez), opacity var(--d-s) var(--ez), box-shadow var(--d-s) var(--ez); }
+.mlevel:hover { transform: translateY(-4px); } .mcrit:hover { transform: translateX(3px); } .mex:hover { transform: translateX(5px); }
+.mcrit[open] .mbody { animation: moUp .6s var(--ez); }
+.mchev { transition: transform .6s var(--ez); } .mcrit[open] .mchev { transform: rotate(180deg); }
+.mtick { transition: transform var(--d-s) var(--ez), background var(--d-s) var(--ez), border-color var(--d-s) var(--ez); } .mtick:hover { transform: scale(1.08); }
+.mtick[aria-checked="true"] { animation: moPop .6s var(--press); }
+.mbar i { transition: width 1s var(--ez); }
+.mown { animation: moUp .6s var(--ez) backwards; }
+
+/* ---- sign-in, picker, profile ---- */
+.auth-side > *, .auth-card { animation: moUp var(--d-l) var(--ez) backwards; } .auth-side > :nth-child(2) { animation-delay: .1s; } .auth-side > :nth-child(3) { animation-delay: .2s; } .auth-card { animation-delay: .15s; }
+.auth-stairs i { transform-origin: bottom; animation: moGrowY 1.1s var(--ez) backwards; } .auth-stairs i:nth-child(2) { animation-delay: .1s; } .auth-stairs i:nth-child(3) { animation-delay: .2s; } .auth-stairs i:nth-child(4) { animation-delay: .3s; }
+@keyframes moGrowY { from { transform: scaleY(0); } }
+.fld input { transition: border-color var(--d-s) var(--ez), box-shadow var(--d-s) var(--ez), background var(--d-s) var(--ez); }
+.cgroup { animation: moUp var(--d-m) var(--ez) backwards; } .cgroup:nth-child(2) { animation-delay: .06s; } .cgroup:nth-child(3) { animation-delay: .12s; } .cgroup:nth-child(4) { animation-delay: .18s; } .cgroup:nth-child(5) { animation-delay: .24s; }
+.ctile:hover { transform: translateY(-2px); }
+.acct-menu { animation: moUp .5s var(--ez); transform-origin: top right; }
+
+:focus-visible { outline-offset: 3px; transition: outline-offset var(--d-s) var(--ez); }
+::selection { background: rgba(253,186,30,.35); }
+.brand img { transition: transform .8s var(--ez); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-r { opacity: 1 !important; transform: none !important; }
+  .mo-bar, .mo-rip, .mo-ring, .mo-glow, .mo-prog { display: none !important; }
+  .stairs { transform: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@media (hover: none) { .card, .mine-card { --ly: 0px !important; --rx: 0deg !important; --ry: 0deg !important; } }
