@@ -1,0 +1,56 @@
+name: Play Store build
+# Run by pushing a tag that starts with "play-v", for example:  play-v1.0.0
+# It makes a signed .aab file (the format Google Play wants) and leaves it under the run's "Artifacts".
+# It does not touch your normal releases, the Windows app or the .apk.
+on:
+  push:
+    tags: ["play-v*"]
+permissions:
+  contents: read
+env:
+  WEB_BUILD_CMD: ""
+  WEB_DIR: "site"
+  WEB_ITEMS: ""
+  PLAY_BUILD: "1"
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Prepare the web files (no update banner)
+        run: |
+          export GITHUB_REF_NAME="${GITHUB_REF_NAME#play-}"
+          bash scripts/prepare.sh mobile
+      - name: Build the Android project (targets Android 16, API 36)
+        working-directory: mobile
+        run: |
+          cp package.play.json package.json
+          npm install
+          npx cap add android
+          npx @capacitor/assets generate --android --assetPath assets || echo "Icon generation skipped"
+          npx cap sync android
+          VN="${GITHUB_REF_NAME#play-v}"
+          sed -i "s/versionCode 1/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"1.0\"/versionName \"${VN}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName\|targetSdk" android/app/build.gradle android/variables.gradle || true
+          cd android && chmod +x gradlew && ./gradlew bundleRelease
+      - name: Sign the bundle
+        working-directory: mobile
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > release.jks
+          AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
+          cp "$AAB" "Compass-${GITHUB_REF_NAME#play-v}.aab"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore release.jks -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" "Compass-${GITHUB_REF_NAME#play-v}.aab" "$KEY_ALIAS"
+          jarsigner -verify "Compass-${GITHUB_REF_NAME#play-v}.aab" | tail -2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-bundle
+          path: mobile/Compass-*.aab
+          retention-days: 30

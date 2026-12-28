@@ -73,6 +73,10 @@
       storeSession(r.data); return true;
     });
   };
+  /* Permanently deletes the signed-in student's account and everything saved to it, then clears this device. */
+  API.deleteAccount = function () {
+    return authed('POST', '/rest/v1/rpc/delete_my_account', {}).then(function (r) { if (!r.ok) fail(r); clearAuth(); clearLocalData(); return true; });
+  };
   API.signOut = function () {
     return Promise.resolve(API.flush ? API.flush(true) : null).catch(function () { /* offline: sign out here anyway */ })
       .then(function () { return auth ? http('POST', '/auth/v1/logout?scope=local', {}).catch(function () { /* fine */ }) : null; })

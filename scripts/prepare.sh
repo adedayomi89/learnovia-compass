@@ -24,7 +24,16 @@ if [ "$TARGET" = "mobile" ]; then
   grep -q "exemplar/index.html" "$W/js/hub.js" || { echo "Android link rewrite failed in hub.js"; exit 1; }
 fi
 printf 'window.APP_CONFIG={version:"%s",repo:"%s"};\n' "$VERSION" "$GITHUB_REPOSITORY" > "$TARGET/www/app-config.js"
+if [ "${PLAY_BUILD:-}" = "1" ]; then
+  # Google Play build: no "download an update from GitHub" banner (Play updates the app itself), plus edge-to-edge spacing.
+  sed -i 's|</head>|<script src="/app-config.js"></script></head>|' "$TARGET/www/index.html"
+  for f in "$TARGET"/www/*.html "$TARGET"/www/*/index.html; do
+    [ -f "$f" ] && sed -i "s|</head>|<style>$(tr -d '\n' < native/play-insets.css)</style></head>|" "$f"
+  done
+  grep -q "native-update.js" "$TARGET/www/index.html" && { echo "Update banner must not be in the Play build"; exit 1; }
+else
 cp native/native-update.js "$TARGET/www/native-update.js"
 sed -i 's|</head>|<script src="/app-config.js"></script><script src="/native-update.js"></script></head>|' "$TARGET/www/index.html"
 grep -q "native-update.js" "$TARGET/www/index.html" || { echo "Could not inject scripts: index.html has no </head> tag"; exit 1; }
+fi
 echo "Prepared $TARGET/www for version $VERSION"

@@ -82,3 +82,12 @@ body.signed-out .topbar-actions, body.signed-out .crumbs { display: none; }
 .auth-forgot a{color:inherit;opacity:.75;text-decoration:underline;text-underline-offset:3px;transition:opacity var(--d-s,.38s) var(--ez,ease)}
 .auth-forgot a:hover{opacity:1}
 .auth-ok{min-height:1.2em;margin:0 0 10px;font-size:.92rem;color:#0a7d3b}
+
+/* Account deletion (profile page) */
+.prof-danger { margin-top: 28px; }
+.link-btn { background: none; border: 0; color: inherit; opacity: .7; text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; padding: 6px 0; }
+.link-btn:hover, .link-btn:focus-visible { opacity: 1; }
+.del-panel { margin-top: 12px; padding: 16px; max-width: 460px; }
+.del-panel p { margin: 0 0 12px; line-height: 1.5; }
+.danger-btn { border: 0; border-radius: 12px; padding: 12px 18px; background: #c62839; color: #fff; font: 700 15px inherit; font-family: inherit; cursor: pointer; }
+.danger-btn:disabled { opacity: .6; cursor: default; }

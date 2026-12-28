@@ -1,0 +1,2 @@
+/* Play build only: Android 15+ draws apps edge to edge, so keep the content clear of the status and navigation bars. */
+body{padding-top:var(--safe-area-inset-top,0px);padding-bottom:var(--safe-area-inset-bottom,0px);box-sizing:border-box}

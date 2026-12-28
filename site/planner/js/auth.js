@@ -157,7 +157,7 @@
       '<p class="auth-sub">' + (ended ? 'Your access period finished on ' + esc(new Date(u.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })) + '. Ask for a new code to continue.' : 'Thank you, ' + esc(u.name) + '. We will review it and email an access code to <b>' + esc(u.email) + '</b>. Type the code here when it arrives.') + '</p>' +
       '<form id="fCode" novalidate><label class="fld"><span>Access code</span><input id="cCode" type="text" placeholder="XXXXX-XXXXX" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="14" required></label>' +
       '<p class="auth-err" id="cErr" role="alert"></p><button class="primary-btn wide" type="submit">Unlock Compass</button></form>' +
-      '<p class="auth-alt">Used a different email on your application? Sign in with the one we wrote to. <a href="#" data-logout="1">Sign out</a></p>');
+      '<p class="auth-alt">Used a different email on your application? Sign in with the one we wrote to. <a href="#" data-logout="1">Sign out</a> · <a href="/delete-account.html">Delete my account</a></p>');
   }
 
   function profile() {
@@ -185,7 +185,11 @@
       '<div><h1>' + esc(u.name) + '</h1><p>' + esc(u.email) + '</p></div></section>' +
       '<section><h2 class="msec">My courses</h2>' + (u.admin ? '<p class="msub">You are an admin, so every course is open to you. Nothing here needs choosing.</p><div class="hub-chips">' + cs.map(function (c) { return '<span class="q-pill">' + esc(SUBJ[c] ? SUBJ[c].name : c) + ' · ' + c + '</span>'; }).join('') + '</div>' : '<p class="msub">' + (full ? 'You chose ' + MAX + ' courses, so you can swap any of them for another.' : 'You have ' + cs.length + ' of ' + MAX + '. You can add ' + (MAX - cs.length) + ' more.') + '</p>' +
       '<div class="slots">' + slots + '</div>' + panel) + '</section>' +
-      '<section class="prof-foot"><a class="ghost-btn" href="#/">Back to my courses</a><button type="button" class="ghost-btn" data-logout="1">Sign out</button></section></div>';
+      '<section class="prof-foot"><a class="ghost-btn" href="#/">Back to my courses</a><button type="button" class="ghost-btn" data-logout="1">Sign out</button></section>' +
+      (CLOUD && !u.admin ? '<section class="prof-danger"><button type="button" class="link-btn" data-delacct="1">Delete my account</button>' +
+        '<div class="del-panel glass" id="delPanel" hidden><p><b>This permanently deletes your account</b> and everything saved to it: your courses, answers, plans and notes. It cannot be undone.</p>' +
+        '<label class="fld"><span>Type DELETE to confirm</span><input id="delTxt" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
+        '<button type="button" class="danger-btn" id="delGo">Delete everything</button></div></section>' : '') + '</div>';
   }
 
   /* ---------- account button in the top bar ---------- */
@@ -299,6 +303,15 @@
     if ((el = t.closest('[data-pwshow]'))) {
       var inp = document.getElementById(el.getAttribute('data-pwshow')), show = inp.type === 'password';
       inp.type = show ? 'text' : 'password'; el.textContent = show ? 'Hide' : 'Show'; el.setAttribute('aria-pressed', String(show)); return;
+    }
+    if ((el = t.closest('[data-delacct]'))) { var dp = document.getElementById('delPanel'); if (dp) { dp.hidden = !dp.hidden; if (!dp.hidden) { var dt = document.getElementById('delTxt'); if (dt) dt.focus(); } } return; }
+    if ((el = t.closest('#delGo'))) {
+      var dv = document.getElementById('delTxt');
+      if (!dv || dv.value.trim().toUpperCase() !== 'DELETE') { say('Type DELETE to confirm.'); return; }
+      busy(el, true, 'Deleting…');
+      CLOUD.deleteAccount().then(function () { draft = { name: '', email: '', pw: '' }; refreshAcct(); say('Your account has been deleted.'); go('#/login'); })
+        .catch(function (x) { busy(el, false); say(netMsg(x)); });
+      return;
     }
     if ((el = t.closest('[data-logout]'))) {
       draft = { name: '', email: '', pw: '' };
